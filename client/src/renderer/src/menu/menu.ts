@@ -1,194 +1,179 @@
-// Déclare electronAPI pour TypeScript
-declare const electronAPI: {
+import '../../styles.css';
+import { GameSession, type SessionMode } from '../app/GameSession';
+import { loadSettings } from '../app/settings';
+import { requireElement } from '../ui/dom';
+import { SettingsView } from '../ui/SettingsView';
+import { currentPage, showMenu } from './pages';
+
+/** API exposée par le preload Electron (absente dans un simple navigateur). */
+interface ElectronApi {
   quitApp: () => void;
-};
-
-import "../../styles.css";
-import { initLobbies } from "./lobbies";
-import { showLobbies, showGame, showMenu } from "./pages";
-
-// Fonction pour rejoindre une partie
-function joinGame(): void {
-  showLobbies();
 }
 
-// Fonction pour créer une partie
-async function createGame(): Promise<void> {
-  showGame();
-
-  // Charge le jeu PixiJS
-  const { startGame } = await import("../main");
-  await startGame();
+declare global {
+  interface Window {
+    electronAPI?: ElectronApi;
+  }
 }
 
-// Fonction pour ouvrir les paramètres
-function openSettings(): void {
-  console.log("Ouvrir les paramètres...");
-  alert("Fonctionnalité 'Paramètres' à implémenter.");
+let session: GameSession | null = null;
+let settingsView: SettingsView;
+
+// ── Session de jeu ────────────────────────────────────────────────────────
+
+/** Lance une session (en ligne ou hors ligne) depuis le menu. */
+function startSession(mode: SessionMode): void {
+  if (session) return;
+  session = new GameSession(mode, loadSettings());
+  session.start();
 }
 
-// Fonction pour ouvrir les crédits
-function openCredits(): void {
-  const modal = document.getElementById("credits-modal");
-  if (!modal) return;
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
+/** Termine la session en cours et revient au menu principal. */
+function backToMenu(): void {
+  session?.dispose();
+  session = null;
+  closeModal('echap-menu');
+  showMenu();
 }
 
-// Fonction pour fermer les crédits
-function closeCredits(): void {
-  const modal = document.getElementById("credits-modal");
-  if (!modal) return;
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-}
-
-// ---------- Menu ECHAP (accessible depuis n'importe quelle page) ----------
-let echapOpen = false;
-
-function openEchapMenu(): void {
-  const echap = document.getElementById("echap-menu");
-  if (!echap) return;
-  echap.classList.add("open");
-  echap.setAttribute("aria-hidden", "false");
-  echapOpen = true;
-
-  const echapToMenuBtn = document.getElementById("echap-to-menu-btn");
-  const echapContinueBtn = document.getElementById("echap-continue-btn");
-  const echapSettingsBtn = document.getElementById("echap-settings-btn");
-  const echapQuitBtn = document.getElementById("echap-quit-btn");
-
-  // On est sur une sous-page (salon ou jeu) => "Continuer" visible, "Retour au menu" visible
-  const onSubPage =
-    document.getElementById("lobbies-page") ||
-    document.getElementById("app")?.classList.contains("block");
-
-  echapContinueBtn?.classList.toggle("hidden", !onSubPage);
-  echapToMenuBtn?.classList.toggle("hidden", !onSubPage);
-
-  if (echapSettingsBtn) echapSettingsBtn.textContent = "Paramètres";
-  if (echapQuitBtn) echapQuitBtn.textContent = "Quitter le jeu";
-}
-
-function closeEchapMenu(): void {
-  const echap = document.getElementById("echap-menu");
-  if (!echap) return;
-  echap.classList.remove("open");
-  echap.setAttribute("aria-hidden", "true");
-  echapOpen = false;
-}
-
-// Fonction pour quitter le jeu
 function quitGame(): void {
-  if (electronAPI) {
-    electronAPI.quitApp();
+  if (window.electronAPI) {
+    window.electronAPI.quitApp();
   } else {
     window.close();
   }
 }
 
-// Écouteurs d'événements pour les boutons
-document.addEventListener("DOMContentLoaded", () => {
-  const joinGameBtn = document.getElementById("join-game-btn");
-  const createGameBtn = document.getElementById("create-game-btn");
-  const settingsBtn = document.getElementById("settings-btn");
-  const creditsBtn = document.getElementById("credits-btn");
-  const quitGameBtn = document.getElementById("quit-game-btn");
-  const creditsModal = document.getElementById("credits-modal");
-  const creditsCloseBtn = document.getElementById("credits-close-btn");
-  const creditsCloseMainBtn = document.getElementById("credits-close-main-btn");
-  const creditsBackdrop = creditsModal?.querySelector(
-    ".credits-modal-backdrop",
-  );
+// ── Fenêtres modales ──────────────────────────────────────────────────────
 
-  const echapModal = document.getElementById("echap-menu");
-  const echapCloseBtn = document.getElementById("echap-close-btn");
-  const echapBackdrop = echapModal?.querySelector(".echap-backdrop");
-  const echapContinueBtn = document.getElementById("echap-continue-btn");
-  const echapToMenuBtn = document.getElementById("echap-to-menu-btn");
-  const echapSettingsBtn = document.getElementById("echap-settings-btn");
-  const echapQuitBtn = document.getElementById("echap-quit-btn");
+function openModal(id: string): void {
+  const modal = document.getElementById(id);
+  modal?.classList.add('open');
+  modal?.setAttribute('aria-hidden', 'false');
+}
 
-  joinGameBtn?.addEventListener("click", joinGame);
-  createGameBtn?.addEventListener("click", createGame);
-  settingsBtn?.addEventListener("click", openSettings);
-  creditsBtn?.addEventListener("click", openCredits);
-  quitGameBtn?.addEventListener("click", quitGame);
+function closeModal(id: string): void {
+  const modal = document.getElementById(id);
+  modal?.classList.remove('open');
+  modal?.setAttribute('aria-hidden', 'true');
+  if (id === 'echap-menu') session?.setPaused(false);
+}
 
-  creditsCloseBtn?.addEventListener("click", closeCredits);
-  creditsCloseMainBtn?.addEventListener("click", closeCredits);
-  creditsBackdrop?.addEventListener("click", closeCredits);
+function isOpen(id: string): boolean {
+  return document.getElementById(id)?.classList.contains('open') ?? false;
+}
 
-  // ---------- Écouteurs du menu ECHAP ----------
-  echapCloseBtn?.addEventListener("click", closeEchapMenu);
-  echapBackdrop?.addEventListener("click", closeEchapMenu);
-  echapContinueBtn?.addEventListener("click", closeEchapMenu);
-  echapToMenuBtn?.addEventListener("click", () => {
-    (showMenu(), closeEchapMenu());
-  });
-  echapSettingsBtn?.addEventListener("click", openSettings);
-  echapQuitBtn?.addEventListener("click", quitGame);
+function openEchapMenu(): void {
+  const inSession = currentPage() !== 'menu';
+  requireElement('echap-continue-btn').classList.toggle('hidden', !inSession);
+  requireElement('echap-to-menu-btn').classList.toggle('hidden', !inSession);
+  // Les paramètres ne s'appliquent qu'à la prochaine connexion.
+  requireElement('echap-settings-btn').classList.toggle('hidden', inSession);
+  session?.setPaused(true);
+  openModal('echap-menu');
+}
 
-  // Initialise la page des salons (rendu, filtres, bouton retour, rafraîchissement)
-  initLobbies();
+// ── Clavier ───────────────────────────────────────────────────────────────
 
-  const hotkeys: Record<string, () => void> = {
-    r: joinGame,
-    n: createGame,
-    e: openSettings,
-    c: openCredits,
-    q: quitGame,
-  };
+/** Raccourcis du menu principal (inactifs en jeu : Q et E servent à jouer). */
+const MENU_HOTKEYS: Record<string, () => void> = {
+  r: () => startSession('online'),
+  h: () => startSession('offline'),
+  e: () => settingsView.open(),
+  c: () => openModal('credits-modal'),
+  q: quitGame,
+};
 
-  document.addEventListener("keydown", (event) => {
-    const key = event.key.toLowerCase();
+function onKeyDown(event: KeyboardEvent): void {
+  const target = event.target as HTMLElement | null;
+  if (target?.tagName === 'INPUT') return;
+  const key = event.key.toLowerCase();
 
-    if (key === "escape") {
-      if (echapOpen) {
-        closeEchapMenu();
-      } else if (
-        document.getElementById("credits-modal")?.classList.contains("open")
-      ) {
-        closeCredits();
-      } else if (
-        !document.getElementById("menu-stage")?.classList.contains("hidden")
-      ) {
-        openEchapMenu();
-      }
-      return;
-    }
-
-    if (key in hotkeys) {
-      event.preventDefault();
-      hotkeys[key]();
-    }
-  });
-
-  // ---------- Particules de l'arène ----------
-  const arena = document.querySelector(".arena-bg") as HTMLElement;
-  if (arena) {
-    const palettes = ["#ff2e63", "#08f2d4", "#ff9f1c", "#7a2bff", "#ffe600"];
-    let particleCount = 0;
-    const target = 26;
-
-    const spawnParticle = () => {
-      if (particleCount >= target) return;
-      const p = document.createElement("span");
-      p.className = "particle";
-      p.style.left = Math.random() * 100 + "%";
-      p.style.bottom = "-10px";
-      p.style.background =
-        palettes[Math.floor(Math.random() * palettes.length)];
-      p.style.boxShadow = `0 0 8px ${p.style.background}`;
-      const size = 4 + Math.random() * 5;
-      p.style.width = size + "px";
-      p.style.height = size + "px";
-      p.style.animationDuration = 4 + Math.random() * 5 + "s";
-      arena.appendChild(p);
-      particleCount++;
-      setTimeout(spawnParticle, 40);
-    };
-
-    spawnParticle();
+  if (key === 'escape') {
+    if (settingsView.isOpen) settingsView.close();
+    else if (isOpen('credits-modal')) closeModal('credits-modal');
+    else if (isOpen('end-screen')) backToMenu();
+    else if (isOpen('echap-menu')) closeModal('echap-menu');
+    else openEchapMenu();
+    return;
   }
-});
+
+  const anyModalOpen =
+    settingsView.isOpen || isOpen('credits-modal') || isOpen('echap-menu') || isOpen('end-screen');
+  if (currentPage() === 'menu' && !anyModalOpen && key in MENU_HOTKEYS) {
+    event.preventDefault();
+    MENU_HOTKEYS[key]();
+  }
+}
+
+// ── Décor ─────────────────────────────────────────────────────────────────
+
+function spawnParticles(): void {
+  const arena = document.querySelector<HTMLElement>('.arena-bg');
+  if (!arena) return;
+  const palette = ['#ff2e63', '#08f2d4', '#ff9f1c', '#7a2bff', '#ffe600'];
+  for (let i = 0; i < 26; i++) {
+    const particle = document.createElement('span');
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    const size = 4 + Math.random() * 5;
+    particle.className = 'particle';
+    Object.assign(particle.style, {
+      left: `${Math.random() * 100}%`,
+      bottom: '-10px',
+      background: color,
+      boxShadow: `0 0 8px ${color}`,
+      width: `${size}px`,
+      height: `${size}px`,
+      animationDuration: `${4 + Math.random() * 5}s`,
+      animationDelay: `${i * 0.04}s`,
+    });
+    arena.appendChild(particle);
+  }
+}
+
+// ── Initialisation ────────────────────────────────────────────────────────
+
+function on(id: string, handler: () => void): void {
+  requireElement(id).addEventListener('click', handler);
+}
+
+function init(): void {
+  settingsView = new SettingsView();
+
+  on('join-game-btn', () => startSession('online'));
+  on('offline-game-btn', () => startSession('offline'));
+  on('settings-btn', () => settingsView.open());
+  on('credits-btn', () => openModal('credits-modal'));
+  on('quit-game-btn', quitGame);
+
+  on('credits-close-btn', () => closeModal('credits-modal'));
+  on('credits-close-main-btn', () => closeModal('credits-modal'));
+  document
+    .querySelector('#credits-modal .credits-modal-backdrop')
+    ?.addEventListener('click', () => closeModal('credits-modal'));
+
+  on('echap-close-btn', () => closeModal('echap-menu'));
+  on('echap-continue-btn', () => closeModal('echap-menu'));
+  on('echap-to-menu-btn', backToMenu);
+  on('echap-settings-btn', () => {
+    closeModal('echap-menu');
+    settingsView.open();
+  });
+  on('echap-quit-btn', quitGame);
+  document
+    .querySelector('#echap-menu .echap-backdrop')
+    ?.addEventListener('click', () => closeModal('echap-menu'));
+
+  on('waiting-back-btn', backToMenu);
+  on('end-menu-btn', backToMenu);
+
+  document.addEventListener('keydown', onKeyDown);
+  spawnParticles();
+  showMenu();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}

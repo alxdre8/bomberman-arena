@@ -1288,3 +1288,162 @@ body {
     width: 100%;
   }
 }
+
+/* ---------- Salle d'attente ---------- */
+.waiting-error {
+  margin: 8px auto 16px;
+  max-width: 720px;
+  color: #ff8fa8;
+  text-align: center;
+  font-weight: 700;
+  min-height: 1em;
+}
+
+.waiting-player {
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.waiting-player .lobby-info {
+  flex: 1;
+}
+
+.waiting-player-empty {
+  opacity: 0.45;
+  border-style: dashed;
+  justify-content: center;
+}
+
+.lobby-badge-ready {
+  color: var(--cyan);
+  background: rgba(8, 242, 212, 0.12);
+  border: 1px solid rgba(8, 242, 212, 0.5);
+}
+
+.waiting-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.waiting-actions .lobby-join:disabled {
+  cursor: default;
+  opacity: 0.7;
+  transform: none;
+  background: rgba(8, 242, 212, 0.15);
+  border-color: var(--cyan);
+  box-shadow: none;
+}
+
+.waiting-help {
+  color: var(--text-dim);
+  font-size: 0.9em;
+}
+
+/* ---------- HUD en jeu ---------- */
+.game-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 24px;
+  background: linear-gradient(180deg, rgba(6, 10, 24, 0.9), rgba(6, 10, 24, 0));
+  pointer-events: none;
+}
+
+.hud-players,
+.hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hud-player,
+.hud-stat,
+.hud-dead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.hud-player-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.hud-player-dead {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.hud-player-skull {
+  color: var(--accent);
+}
+
+.hud-dead {
+  color: #ff8fa8;
+  border-color: rgba(255, 46, 99, 0.5);
+}
+
+/* ---------- Fin de partie ---------- */
+.end-content {
+  max-width: 460px;
+  text-align: center;
+}
+
+.end-content .menu-button {
+  margin-top: 20px;
+}
+
+#end-title[data-outcome="victory"] {
+  color: var(--cyan);
+}
+
+#end-title[data-outcome="defeat"] {
+  color: var(--accent);
+}
+
+/* ---------- Paramètres ---------- */
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.settings-field input {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 1em;
+  user-select: text;
+}
+
+.settings-field input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
