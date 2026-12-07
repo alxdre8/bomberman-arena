@@ -11,16 +11,19 @@
     <title>Bomberman Arena</title>
   </head>
   <body>
-    <div class="arena-bg">
+    <div class="arena-bg" aria-hidden="true">
       <div class="arena-surface"></div>
-      <span class="glow glow-a"></span>
-      <span class="glow glow-b"></span>
-      <span class="glow glow-c"></span>
+      <span class="deco-bomb deco-bomb--a"></span>
+      <span class="deco-bomb deco-bomb--b"></span>
+      <span class="deco-bomb deco-bomb--c"></span>
     </div>
 
     <!-- ── Menu principal ─────────────────────────────────────────────── -->
     <div class="menu-stage">
-      <img class="menu-logo" src="../images/bomberman_logo.png" alt="Bomberman Arena" />
+      <h1 class="game-logo" aria-label="Bomber Arena">
+        <span class="game-logo-word" aria-hidden="true">B<span class="game-logo-bomb"></span>MBER</span>
+        <span class="game-logo-ribbon" aria-hidden="true">ARENA</span>
+      </h1>
 
       <nav class="menu-buttons">
         <button id="join-game-btn" class="menu-button menu-button-primary">
@@ -64,7 +67,8 @@
       <div class="waiting-actions">
         <button id="ready-btn" class="lobby-join" disabled>Je suis prêt</button>
         <p class="waiting-help">
-          Déplacements : ZQSD / WASD / flèches · Bombe : Espace · Menu : Échap
+          Se déplacer <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches,
+          poser une bombe <kbd>Espace</kbd>, menu <kbd>Échap</kbd>
         </p>
       </div>
     </div>
@@ -113,23 +117,19 @@
         <button id="echap-close-btn" class="echap-close" aria-label="Fermer le menu ECHAP">
           &times;
         </button>
-        <h2 id="echap-title" class="echap-title">Menu ECHAP</h2>
+        <h2 id="echap-title" class="echap-title">Pause</h2>
 
         <div class="echap-actions">
           <button id="echap-continue-btn" class="echap-button echap-button-primary">
-            <span class="echap-button-icon">▶</span>
             Continuer
           </button>
-          <button id="echap-to-menu-btn" class="echap-button echap-button-primary">
-            <span class="echap-button-icon">◀</span>
+          <button id="echap-to-menu-btn" class="echap-button">
             Retour au menu principal
           </button>
           <button id="echap-settings-btn" class="echap-button">
-            <span class="echap-button-icon">⚙️</span>
             Paramètres
           </button>
           <button id="echap-quit-btn" class="echap-button echap-button-danger">
-            <span class="echap-button-icon">🚪</span>
             Quitter le jeu
           </button>
         </div>

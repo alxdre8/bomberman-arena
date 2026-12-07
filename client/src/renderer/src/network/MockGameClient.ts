@@ -105,7 +105,8 @@ export class MockGameClient implements GameClient {
     this.bus.emit('net:room-joined', {
       lobbyId: 'hors-ligne',
       playerId: MOCK_LOCAL_ID,
-      playerNames: [playerName, MOCK_BOT_NAME],
+      // Comme le vrai serveur : le nouvel arrivant est ajouté après le bot déjà présent.
+      playerNames: [MOCK_BOT_NAME, playerName],
       minPlayers: 2,
       maxPlayers: 4,
     });
@@ -130,7 +131,7 @@ export class MockGameClient implements GameClient {
   private emitLobby(readyNames: string[]): void {
     this.bus.emit('net:room-players', {
       lobbyId: 'hors-ligne',
-      playerNames: [this.localName, MOCK_BOT_NAME],
+      playerNames: [MOCK_BOT_NAME, this.localName],
       readyPlayerNames: readyNames,
       minPlayers: 2,
       maxPlayers: 4,
@@ -139,7 +140,7 @@ export class MockGameClient implements GameClient {
 
   private handleReady(): void {
     if (this.status !== 'waiting') return;
-    this.emitLobby([this.localName, MOCK_BOT_NAME]);
+    this.emitLobby([MOCK_BOT_NAME, this.localName]);
     this.schedule(() => this.startGame(), this.startDelayMs);
   }
 
@@ -147,8 +148,9 @@ export class MockGameClient implements GameClient {
     this.tiles = this.generateTiles();
     const bottomRight = { x: this.width - 2, y: this.height - 2 };
     this.players.clear();
-    this.players.set(MOCK_LOCAL_ID, this.createPlayer(MOCK_LOCAL_ID, this.localName, { x: 1, y: 1 }));
+    // Même ordre que la salle d'attente, pour garder les mêmes couleurs.
     this.players.set(MOCK_BOT_ID, this.createPlayer(MOCK_BOT_ID, MOCK_BOT_NAME, bottomRight));
+    this.players.set(MOCK_LOCAL_ID, this.createPlayer(MOCK_LOCAL_ID, this.localName, { x: 1, y: 1 }));
     this.status = 'running';
     this.bus.emit('net:game-start', this.buildState());
 
