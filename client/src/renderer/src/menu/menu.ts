@@ -111,7 +111,7 @@ function onKeyDown(event: KeyboardEvent): void {
 function spawnParticles(): void {
   const arena = document.querySelector<HTMLElement>('.arena-bg');
   if (!arena) return;
-  const palette = ['#ff2e63', '#08f2d4', '#ff9f1c', '#7a2bff', '#ffe600'];
+  const palette = ['#ffd23f', '#ff8c1a', '#fff7e3', '#ffb347'];
   for (let i = 0; i < 26; i++) {
     const particle = document.createElement('span');
     const color = palette[Math.floor(Math.random() * palette.length)];

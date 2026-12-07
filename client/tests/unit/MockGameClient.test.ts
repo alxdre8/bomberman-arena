@@ -44,6 +44,9 @@ describe('MockGameClient (mode hors ligne)', () => {
     expect(store.phase).toBe('lobby');
     expect(store.localPlayerId).toBe(MOCK_LOCAL_ID);
     expect(store.lobby?.readyPlayerNames).toEqual(['Bot Alpha']);
+    // Le joueur local est le dernier arrivé, comme avec le vrai serveur.
+    expect(store.isLocalLobbyEntry(1)).toBe(true);
+    expect(store.isLocalLobbyEntry(0)).toBe(false);
   });
 
   it('lance la partie quand le joueur est prêt', () => {

@@ -2,6 +2,7 @@ import type { AppBus } from '../core/events';
 import type { GameStore } from '../model/GameStore';
 import { playerColorCss } from '../render/palette';
 import { createElement, requireElement } from './dom';
+import { ICONS, type IconName } from './icons';
 
 /**
  * Bandeau d'informations affiché pendant la partie (HTML par-dessus le canevas) :
@@ -47,15 +48,18 @@ export class HudView {
       return;
     }
     this.stats.replaceChildren(
-      this.stat('💣', `${local.maxBombs}`, 'Bombes simultanées'),
-      this.stat('🔥', `${local.bombRange}`, 'Portée des explosions'),
-      this.stat('⚡', `${local.speed}`, 'Bonus de vitesse'),
-      ...(local.alive ? [] : [createElement('span', 'hud-dead', 'Éliminé — spectateur')]),
+      this.stat('bomb', `${local.maxBombs}`, 'Bombes simultanées'),
+      this.stat('flame', `${local.bombRange}`, 'Portée des explosions'),
+      this.stat('speed', `${local.speed}`, 'Bonus de vitesse'),
+      ...(local.alive ? [] : [createElement('span', 'hud-dead', 'Éliminé, vous regardez la partie')]),
     );
   }
 
-  private stat(icon: string, value: string, title: string): HTMLElement {
-    const element = createElement('span', 'hud-stat', `${icon} ${value}`);
+  private stat(icon: IconName, value: string, title: string): HTMLElement {
+    const element = createElement('span', 'hud-stat');
+    // Icône : chaîne SVG fixe ; la valeur passe par textContent.
+    element.innerHTML = ICONS[icon];
+    element.append(createElement('span', '', value));
     element.title = title;
     return element;
   }
