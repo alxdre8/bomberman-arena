@@ -1,26 +1,32 @@
-// ---------- Navigation entre les pages ----------
-// Ce module centralise l'affichage/cachage des différentes vues
-// (menu, salon, jeu) pour éviter que le menu reste par dessus tout.
+/**
+ * Navigation entre les écrans (menu, salle d'attente, jeu).
+ *
+ * Un seul écran est visible à la fois ; `currentPage()` permet au reste de
+ * l'interface (raccourcis, menu ECHAP) de savoir où se trouve le joueur.
+ */
+export type Page = 'menu' | 'waiting' | 'game';
 
-export function hideMenu(): void {
-  document.querySelector<HTMLElement>('.menu-stage')?.classList.add('hidden');
-  document.querySelector<HTMLElement>('.menu-footer')?.classList.add('hidden');
-  document.getElementById('itchio-link')?.classList.add('hidden');
+let current: Page = 'menu';
+
+/** Écran actuellement affiché. */
+export function currentPage(): Page {
+  return current;
 }
 
-export function showMenu(): void {
-  document.querySelector<HTMLElement>('.menu-stage')?.classList.remove('hidden');
-  document.querySelector<HTMLElement>('.menu-footer')?.classList.remove('hidden');
-  document.getElementById('itchio-link')?.classList.remove('hidden');
-  document.getElementById('lobbies-page')?.classList.add('hidden');
+function toggle(selector: string, visible: boolean): void {
+  document.querySelector<HTMLElement>(selector)?.classList.toggle('hidden', !visible);
 }
 
-export function showLobbies(): void {
-  hideMenu();
-  document.getElementById('lobbies-page')?.classList.remove('hidden');
+/** Affiche un écran et masque les autres. */
+export function showPage(page: Page): void {
+  current = page;
+  toggle('.menu-stage', page === 'menu');
+  toggle('#itchio-link', page === 'menu');
+  toggle('.arena-bg', page !== 'game');
+  toggle('#waiting-room', page === 'waiting');
+  document.getElementById('app')?.classList.toggle('block', page === 'game');
 }
 
-export function showGame(): void {
-  hideMenu();
-  document.getElementById('lobbies-page')?.classList.add('hidden');
-}
+export const showMenu = (): void => showPage('menu');
+export const showWaitingRoom = (): void => showPage('waiting');
+export const showGame = (): void => showPage('game');

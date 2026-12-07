@@ -3,32 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- connect-src ouvert à http(s)/ws(s) : l'adresse du serveur se règle dans « Paramètres ». -->
     <meta
-     
       http-equiv="Content-Security-Policy"
-     
-      content="default-src 'self'; connect-src 'self' http://localhost:3000 ws://localhost:3000; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:"
-   
+      content="default-src 'self'; connect-src 'self' data: blob: http: https: ws: wss:; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:"
     />
     <title>Bomberman Arena</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      body {
-        background: #000;
-        overflow: hidden;
-      }
-      #app {
-        width: 100vw;
-        height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-    </style>
   </head>
   <body>
     <div class="arena-bg">
@@ -38,17 +18,18 @@
       <span class="glow glow-c"></span>
     </div>
 
+    <!-- ── Menu principal ─────────────────────────────────────────────── -->
     <div class="menu-stage">
-      <img class="menu-logo" src="../images/bomberman_logo.png" alt="Bomberman Logo" />
+      <img class="menu-logo" src="../images/bomberman_logo.png" alt="Bomberman Arena" />
 
       <nav class="menu-buttons">
-        <button id="join-game-btn" class="menu-button menu-button-cyan">
-          Rejoindre une partie
+        <button id="join-game-btn" class="menu-button menu-button-primary">
+          Jouer en ligne
           <span class="hotkey">R</span>
         </button>
-        <button id="create-game-btn" class="menu-button menu-button-primary">
-          Créer une partie
-          <span class="hotkey">N</span>
+        <button id="offline-game-btn" class="menu-button menu-button-cyan">
+          Entraînement hors ligne
+          <span class="hotkey">H</span>
         </button>
         <button id="settings-btn" class="menu-button">
           Paramètres
@@ -58,14 +39,73 @@
           Crédits
           <span class="hotkey">C</span>
         </button>
-         <button id="quit-game-btn" class="menu-button menu-button-danger">
+        <button id="quit-game-btn" class="menu-button menu-button-danger">
           Quitter le jeu
           <span class="hotkey">Q</span>
         </button>
       </nav>
     </div>
 
+    <!-- ── Salle d'attente ────────────────────────────────────────────── -->
+    <div id="waiting-room" class="lobbies-page hidden">
+      <div class="lobbies-header">
+        <button id="waiting-back-btn" class="lobbies-back-btn" aria-label="Quitter la salle">
+          <span class="lobbies-back-icon">◀</span>
+          <span class="lobbies-back-text">Menu</span>
+        </button>
+        <span id="waiting-status" class="lobbies-status">Connexion au serveur…</span>
+      </div>
+
+      <h1 id="waiting-title" class="lobbies-title">Salle d’attente</h1>
+      <p id="waiting-error" class="waiting-error hidden" role="alert"></p>
+
+      <div id="waiting-players" class="lobbies-list"></div>
+
+      <div class="waiting-actions">
+        <button id="ready-btn" class="lobby-join" disabled>Je suis prêt</button>
+        <p class="waiting-help">
+          Déplacements : ZQSD / WASD / flèches · Bombe : Espace · Menu : Échap
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Jeu (canevas PixiJS + HUD) ──────────────────────────────────── -->
     <div id="app"></div>
+
+    <div id="game-hud" class="game-hud hidden">
+      <div id="hud-players" class="hud-players"></div>
+      <div id="hud-stats" class="hud-stats"></div>
+    </div>
+
+    <div id="end-screen" class="credits-modal" aria-hidden="true">
+      <div class="credits-modal-backdrop"></div>
+      <div class="credits-content end-content" role="dialog" aria-modal="true" aria-labelledby="end-title">
+        <h2 id="end-title" class="credits-title">Fin de partie</h2>
+        <p id="end-subtitle" class="credits-version"></p>
+        <button id="end-menu-btn" class="menu-button menu-button-primary">Retour au menu</button>
+      </div>
+    </div>
+
+    <!-- ── Paramètres ─────────────────────────────────────────────────── -->
+    <div id="settings-modal" class="credits-modal" aria-hidden="true">
+      <div class="credits-modal-backdrop" data-settings-close></div>
+      <div class="credits-content" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <button type="button" class="credits-close" aria-label="Fermer" data-settings-close>&times;</button>
+        <h2 id="settings-title" class="credits-title">Paramètres</h2>
+        <form id="settings-form" class="settings-form">
+          <label class="settings-field">
+            <span>Nom du joueur</span>
+            <input id="settings-name" type="text" maxlength="16" autocomplete="off" required />
+          </label>
+          <label class="settings-field">
+            <span>Adresse du serveur</span>
+            <input id="settings-server" type="text" placeholder="http://localhost:3000" autocomplete="off" required />
+          </label>
+          <p id="settings-error" class="waiting-error" role="alert"></p>
+          <button type="submit" class="menu-button menu-button-primary">Enregistrer</button>
+        </form>
+      </div>
+    </div>
 
     <div id="echap-menu" class="echap-menu" aria-hidden="true">
       <div class="echap-backdrop"></div>
@@ -94,30 +134,6 @@
           </button>
         </div>
       </div>
-    </div>
-      </div>
-    </div>
-
-    <div id="lobbies-page" class="lobbies-page hidden">
-      <div class="lobbies-header">
-        <button id="back-to-menu-btn" class="lobbies-back-btn" aria-label="Retour au menu">
-          <span class="lobbies-back-icon">◀</span>
-          <span class="lobbies-back-text">Menu</span>
-        </button>
-        <span class="lobbies-status"><strong>Salon commun</strong></span>
-      </div>
-
-      <h1 class="lobbies-title">Salons</h1>
-
-      <div class="lobbies-toolbar">
-        <div class="lobbies-filters">
-          <button class="lobbies-filter active" data-filter="all">Tous</button>
-          <button class="lobbies-filter" data-filter="in-progress">En cours</button>
-          <button class="lobbies-filter" data-filter="waiting">En attente</button>
-        </div>
-      </div>
-
-      <div id="lobbies-list" class="lobbies-list"></div>
     </div>
 
     <a
