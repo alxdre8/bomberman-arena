@@ -70,7 +70,7 @@ jobs:
   # Client : Lint + Typecheck + Tests + Build
   # ──────────────────────────────────────────────────────────────────────────
   client:
-    name: "Client - Lint, Typecheck & Tests"
+    name: "Client - Typecheck"
     runs-on: ubuntu-latest
     defaults:
       run:
